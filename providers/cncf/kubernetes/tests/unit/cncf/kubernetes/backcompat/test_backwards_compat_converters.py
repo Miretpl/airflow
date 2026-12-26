@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 import pickle
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, create_autospec, patch
 
 import pytest
 from kubernetes.client import ApiClient, Configuration, models as k8s
@@ -74,8 +74,8 @@ def mock_api_client():
         autospec=True,
     ) as mock_class:
         instance = mock_class.return_value
-        instance._ApiClient__deserialize_model = Mock(
-            spec=ApiClient._ApiClient__deserialize_model, return_value="mocked_instance"
+        instance._ApiClient__deserialize_model = create_autospec(
+            ApiClient._ApiClient__deserialize_model, return_value="mocked_instance"
         )
         yield instance
 

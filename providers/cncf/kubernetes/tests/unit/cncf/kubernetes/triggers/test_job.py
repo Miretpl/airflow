@@ -91,14 +91,14 @@ class TestKubernetesJobTrigger:
         trigger.poll_interval = poll_interval
         mock_job = mock.MagicMock(spec=k8s.V1Job)
         mock_job.metadata = k8s.V1ObjectMeta(name=JOB_NAME, namespace=NAMESPACE)
-        mock_hook.wait_until_job_complete.side_effect = mock.AsyncMock(
-            spec=AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
+        mock_hook.wait_until_job_complete.side_effect = mock.create_autospec(
+            AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
         )
 
         mock_pod = mock.MagicMock(spec=k8s.V1Pod)
         mock_pod.metadata = k8s.V1ObjectMeta(name=POD_NAME, namespace=NAMESPACE)
-        mock_hook.get_pod.side_effect = mock.AsyncMock(
-            spec=AsyncKubernetesHook.get_pod, return_value=mock_pod
+        mock_hook.get_pod.side_effect = mock.create_autospec(
+            AsyncKubernetesHook.get_pod, return_value=mock_pod
         )
 
         mock_is_job_failed = mock_hook.is_job_failed
@@ -150,8 +150,8 @@ class TestKubernetesJobTrigger:
             do_xcom_push=XCOM_PUSH,
         )
         mock_job = k8s.V1Job(metadata=k8s.V1ObjectMeta(name=JOB_NAME, namespace=NAMESPACE))
-        mock_hook.wait_until_job_complete.side_effect = mock.AsyncMock(
-            spec=AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
+        mock_hook.wait_until_job_complete.side_effect = mock.create_autospec(
+            AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
         )
         mock_hook.is_job_failed.return_value = False
 
@@ -166,14 +166,14 @@ class TestKubernetesJobTrigger:
     async def test_run_fail(self, mock_hook, trigger):
         mock_job = mock.MagicMock(spec=k8s.V1Job)
         mock_job.metadata = k8s.V1ObjectMeta(name=JOB_NAME, namespace=NAMESPACE)
-        mock_hook.wait_until_job_complete.side_effect = mock.AsyncMock(
-            spec=AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
+        mock_hook.wait_until_job_complete.side_effect = mock.create_autospec(
+            AsyncKubernetesHook.wait_until_job_complete, return_value=mock_job
         )
 
         mock_pod = mock.MagicMock(spec=k8s.V1Pod)
         mock_pod.metadata = k8s.V1ObjectMeta(name=POD_NAME, namespace=NAMESPACE)
-        mock_hook.get_pod.side_effect = mock.AsyncMock(
-            spec=AsyncKubernetesHook.get_pod, return_value=mock_pod
+        mock_hook.get_pod.side_effect = mock.create_autospec(
+            AsyncKubernetesHook.get_pod, return_value=mock_pod
         )
 
         mock_is_job_failed = mock_hook.is_job_failed

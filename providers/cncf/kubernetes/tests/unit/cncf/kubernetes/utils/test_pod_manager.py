@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 from json.decoder import JSONDecodeError
 from typing import TYPE_CHECKING, cast
 from unittest import mock
-from unittest.mock import MagicMock, PropertyMock, patch
+from unittest.mock import MagicMock, PropertyMock, create_autospec, patch
 
 import pendulum
 import pytest
@@ -466,7 +466,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     def test_fetch_container_logs_do_not_log_none(self, mock_container_is_running, caplog):
         MockWrapper.reset()
@@ -477,7 +477,7 @@ class TestPodManager:
             yield from ()
 
         with mock.patch.object(
-            PodLogsConsumer, "__iter__", new_callable=lambda: mock.Mock(spec=PodLogsConsumer.__iter__)
+            PodLogsConsumer, "__iter__", new_callable=lambda: mock.create_autospec(PodLogsConsumer.__iter__)
         ) as mock_consumer_iter:
             mock_consumer_iter.side_effect = consumer_iter
             mock_container_is_running.side_effect = [True, True, False]
@@ -849,7 +849,7 @@ class TestPodManager:
 
         self.mock_kube_client.read_namespaced_pod.side_effect = pod_state_gen()
         mock_response = mock.MagicMock(
-            stream=mock.MagicMock(return_value=iter(()), spec=HTTPResponse.stream), spec=HTTPResponse
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=iter(())), spec=HTTPResponse
         )
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock_response
         self.pod_manager.fetch_container_logs(mock.sentinel, "base")
@@ -893,7 +893,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_fetch_container_logs_returning_last_timestamp(
@@ -913,7 +913,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_fetch_container_logs_invoke_progress_callback(
@@ -958,7 +958,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     def test_fetch_container_logs_failures(self, mock_container_is_running):
         MockWrapper.reset()
@@ -980,7 +980,7 @@ class TestPodManager:
                 yield message
 
         with mock.patch.object(
-            PodLogsConsumer, "__iter__", new_callable=lambda: mock.Mock(spec=PodLogsConsumer.__iter__)
+            PodLogsConsumer, "__iter__", new_callable=lambda: mock.create_autospec(PodLogsConsumer.__iter__)
         ) as mock_consumer_iter:
             mock_consumer_iter.side_effect = consumer_iter
             mock_container_is_running.side_effect = [True, True, False]
@@ -994,7 +994,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_parse_multi_line_logs(self, mock_read_pod_logs, mock_container_is_running, caplog):
@@ -1024,7 +1024,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_empty_container_lines_do_not_pollute_previous_message(
@@ -1103,7 +1103,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_container_log_times_tracks_last_timestamp(self, mock_read_pod_logs, mock_container_is_running):
@@ -1131,7 +1131,7 @@ class TestPodManager:
 
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.container_is_running",
-        new_callable=lambda: mock.Mock(spec=PodManager.container_is_running),
+        new_callable=lambda: mock.create_autospec(PodManager.container_is_running),
     )
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.PodManager.read_pod_logs", autospec=True)
     def test_fetch_requested_container_logs_uses_since_time(
@@ -1158,7 +1158,7 @@ class TestPodManager:
         )
 
         # Mock read_pod to return the mock_pod
-        self.pod_manager.read_pod = mock.Mock(return_value=mock_pod, spec=PodManager.read_pod)
+        self.pod_manager.read_pod = mock.create_autospec(PodManager.read_pod, return_value=mock_pod)
 
         # Fetch logs - this should pass the earlier timestamp as since_time
         with mock.patch.object(
@@ -1331,7 +1331,7 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     def test_container_is_running(self, container_is_running_mock):
         mock_pod = MagicMock(spec=POD_SPEC_ATTRS)
-        self.pod_manager.read_pod = mock.MagicMock(return_value=mock_pod, spec=PodManager.read_pod)
+        self.pod_manager.read_pod = mock.create_autospec(PodManager.read_pod, return_value=mock_pod)
         self.pod_manager.container_is_running(None, "base")
         container_is_running_mock.assert_called_with(pod=mock_pod, container_name="base")
 
@@ -1339,7 +1339,7 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available",
-        new_callable=lambda: mock.Mock(spec=PodLogsConsumer.logs_available),
+        new_callable=lambda: mock.create_autospec(PodLogsConsumer.logs_available),
     )
     def test_fetch_container_done(self, logs_available, container_running, follow):
         """If container done, should exit, no matter setting of follow."""
@@ -1356,12 +1356,12 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     def test_fetch_requested_container_logs(self, container_is_running, container_logs, follow):
         mock_pod = MagicMock(spec=POD_SPEC_ATTRS)
-        self.pod_manager.read_pod = MagicMock(spec=PodManager.read_pod)
-        self.pod_manager.get_container_names = MagicMock(spec=PodManager.get_container_names)
+        self.pod_manager.read_pod = create_autospec(PodManager.read_pod)
+        self.pod_manager.get_container_names = create_autospec(PodManager.get_container_names)
         self.pod_manager.get_container_names.return_value = ["base", "alpine"]
         container_is_running.return_value = False
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2021-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2021-01-01 hi"]),
             spec=HTTPResponse,
         )
 
@@ -1376,12 +1376,12 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     def test_fetch_requested_container_logs_invalid(self, container_running, container_logs):
         mock_pod = MagicMock(spec=POD_SPEC_ATTRS)
-        self.pod_manager.read_pod = MagicMock(spec=PodManager.read_pod)
-        self.pod_manager.get_container_names = MagicMock(spec=PodManager.get_container_names)
+        self.pod_manager.read_pod = create_autospec(PodManager.read_pod)
+        self.pod_manager.get_container_names = create_autospec(PodManager.get_container_names)
         self.pod_manager.get_container_names.return_value = ["base", "alpine"]
         container_running.return_value = False
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2021-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2021-01-01 hi"]),
             spec=HTTPResponse,
         )
 
@@ -1396,7 +1396,7 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available",
-        new_callable=lambda: mock.Mock(spec=PodLogsConsumer.logs_available),
+        new_callable=lambda: mock.create_autospec(PodLogsConsumer.logs_available),
     )
     def test_fetch_container_with_valid_since_time(self, logs_available, container_running):
         """Test that since_seconds is calculated correctly when since_time is a valid datetime."""
@@ -1405,7 +1405,7 @@ class TestPodManager:
         logs_available.return_value = True
         container_running.return_value = False
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2026-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2026-01-01 hi"]),
             spec=HTTPResponse,
         )
         self.pod_manager.fetch_container_logs(pod=mock_pod, container_name="base", since_time=since_time)
@@ -1415,7 +1415,7 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available",
-        new_callable=lambda: mock.Mock(spec=PodLogsConsumer.logs_available),
+        new_callable=lambda: mock.create_autospec(PodLogsConsumer.logs_available),
     )
     def test_fetch_container_with_invalid_since_time_falls_back_to_none(
         self, logs_available, container_running
@@ -1425,7 +1425,7 @@ class TestPodManager:
         logs_available.return_value = True
         container_running.return_value = False
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2026-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2026-01-01 hi"]),
             spec=HTTPResponse,
         )
         with mock.patch.object(self.pod_manager.log, "warning", autospec=True) as mock_warning:
@@ -1443,7 +1443,7 @@ class TestPodManager:
     @mock.patch("airflow.providers.cncf.kubernetes.utils.pod_manager.container_is_running", autospec=True)
     @mock.patch(
         "airflow.providers.cncf.kubernetes.utils.pod_manager.PodLogsConsumer.logs_available",
-        new_callable=lambda: mock.Mock(spec=PodLogsConsumer.logs_available),
+        new_callable=lambda: mock.create_autospec(PodLogsConsumer.logs_available),
     )
     def test_fetch_container_with_string_since_time_converts_to_datetime(
         self, logs_available, container_running
@@ -1454,7 +1454,7 @@ class TestPodManager:
         logs_available.return_value = True
         container_running.return_value = False
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2026-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2026-01-01 hi"]),
             spec=HTTPResponse,
         )
         with patch.object(self.pod_manager.log, "warning", autospec=True) as mock_warning:
@@ -1477,7 +1477,7 @@ class TestPodManager:
         mock_pod = MagicMock(spec=POD_SPEC_ATTRS)
         container_running_mock.side_effect = [True, True, False]
         self.mock_kube_client.read_namespaced_pod_log.return_value = mock.MagicMock(
-            stream=mock.MagicMock(return_value=[b"2021-01-01 hi"], spec=HTTPResponse.stream),
+            stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"2021-01-01 hi"]),
             spec=HTTPResponse,
         )
         ret = self.pod_manager.fetch_container_logs(pod=mock_pod, container_name="base", follow=follow)
@@ -1690,8 +1690,8 @@ class TestPodManager:
         pending = pod_factory(pod_phase=PodPhase.PENDING)
         running = pod_factory(pod_phase=PodPhase.RUNNING)
         succeeded = pod_factory(pod_phase=PodPhase.SUCCEEDED)
-        self.pod_manager.read_pod = mock.MagicMock(
-            side_effect=[pending, running, succeeded], spec=PodManager.read_pod
+        self.pod_manager.read_pod = mock.create_autospec(
+            PodManager.read_pod, side_effect=[pending, running, succeeded]
         )
 
         result = self.pod_manager.await_pod_completion(
@@ -1706,7 +1706,9 @@ class TestPodManager:
         running1 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=False)
         running2 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=True)
 
-        self.pod_manager.read_pod = mock.MagicMock(side_effect=[running1, running2], spec=PodManager.read_pod)
+        self.pod_manager.read_pod = mock.create_autospec(
+            PodManager.read_pod, side_effect=[running1, running2]
+        )
 
         result = self.pod_manager.await_pod_completion(
             pod=mock.MagicMock(spec=POD_SPEC_ATTRS), istio_enabled=True, container_name="base"
@@ -1721,7 +1723,9 @@ class TestPodManager:
         running1 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=False)
         running2 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=True)
 
-        self.pod_manager.read_pod = mock.MagicMock(side_effect=[running1, running2], spec=PodManager.read_pod)
+        self.pod_manager.read_pod = mock.create_autospec(
+            PodManager.read_pod, side_effect=[running1, running2]
+        )
 
         result = self.pod_manager.await_pod_completion(
             pod=mock.MagicMock(spec=POD_SPEC_ATTRS),
@@ -1739,8 +1743,8 @@ class TestPodManager:
         running1 = pod_factory(pod_phase=PodPhase.RUNNING, container_name="base", terminated=True)
         succeeded = pod_factory(pod_phase=PodPhase.SUCCEEDED, container_name="base", terminated=True)
 
-        self.pod_manager.read_pod = mock.MagicMock(
-            side_effect=[running1, succeeded], spec=PodManager.read_pod
+        self.pod_manager.read_pod = mock.create_autospec(
+            PodManager.read_pod, side_effect=[running1, succeeded]
         )
 
         result = self.pod_manager.await_pod_completion(
@@ -1763,7 +1767,9 @@ class TestPodManager:
             waiting_message="Back-off pulling image",
         )
 
-        self.pod_manager.read_pod = mock.MagicMock(side_effect=[running1, running2], spec=PodManager.read_pod)
+        self.pod_manager.read_pod = mock.create_autospec(
+            PodManager.read_pod, side_effect=[running1, running2]
+        )
 
         result = self.pod_manager.await_pod_completion(
             pod=mock.MagicMock(spec=POD_SPEC_ATTRS), istio_enabled=False
@@ -2053,7 +2059,7 @@ class TestAsyncPodManager:
         self.mock_async_hook.get_pod.assert_called()
 
     @pytest.mark.asyncio
-    @mock.patch("asyncio.sleep", new_callable=lambda: mock.AsyncMock(spec=asyncio.sleep))
+    @mock.patch("asyncio.sleep", new_callable=lambda: mock.create_autospec(asyncio.sleep))
     async def test_start_pod_startup_interval_seconds(self, mock_time_sleep, mock_log_info):
         condition_scheduled = mock.MagicMock(spec=POD_CONDITION_SPEC)
         condition_scheduled.type = "PodScheduled"
@@ -2096,7 +2102,7 @@ class TestAsyncPodManager:
         assert self.async_pod_manager.stop_watching_events is True
 
     @pytest.mark.asyncio
-    @mock.patch("asyncio.sleep", new_callable=lambda: mock.AsyncMock(spec=asyncio.sleep))
+    @mock.patch("asyncio.sleep", new_callable=lambda: mock.create_autospec(asyncio.sleep))
     async def test_watch_pod_events(self, mock_time_sleep, mock_log_info):
         mock_pod = mock.MagicMock(spec=POD_SPEC_ATTRS)
         mock_pod.metadata.name = "test-pod"
@@ -2242,12 +2248,12 @@ class TestPodLogsConsumer:
             logs_available.return_value = True
             consumer = PodLogsConsumer(
                 response=mock.MagicMock(
-                    stream=mock.MagicMock(return_value=chunks, spec=HTTPResponse.stream), spec=HTTPResponse
+                    stream=mock.create_autospec(HTTPResponse.stream, return_value=chunks), spec=HTTPResponse
                 ),
                 pod=mock.MagicMock(spec=V1Pod),
                 pod_manager=mock.MagicMock(
-                    container_is_running=mock.MagicMock(
-                        return_value=True, spec=PodManager.container_is_running
+                    container_is_running=mock.create_autospec(
+                        PodManager.container_is_running, return_value=True
                     ),
                     spec=PodManager,
                 ),
@@ -2260,13 +2266,13 @@ class TestPodLogsConsumer:
             logs_available.return_value = False
             consumer = PodLogsConsumer(
                 response=mock.MagicMock(
-                    stream=mock.MagicMock(return_value=[b"message1", b"message2"], spec=HTTPResponse.stream),
+                    stream=mock.create_autospec(HTTPResponse.stream, return_value=[b"message1", b"message2"]),
                     spec=HTTPResponse,
                 ),
                 pod=mock.MagicMock(spec=V1Pod),
                 pod_manager=mock.MagicMock(
-                    container_is_running=mock.MagicMock(
-                        return_value=False, spec=PodManager.container_is_running
+                    container_is_running=mock.create_autospec(
+                        PodManager.container_is_running, return_value=False
                     ),
                     spec=PodManager,
                 ),

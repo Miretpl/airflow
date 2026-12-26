@@ -163,8 +163,8 @@ class TestBeamPythonPipelineTrigger:
             async_hook_instance.get_sync_hook.return_value = sync_hook
 
             fake_loop = mock.Mock(spec=asyncio.AbstractEventLoop)
-            fake_loop.run_in_executor = mock.AsyncMock(
-                spec=asyncio.AbstractEventLoop.run_in_executor, return_value="mocked_temp_file"
+            fake_loop.run_in_executor = mock.create_autospec(
+                asyncio.AbstractEventLoop.run_in_executor, return_value="mocked_temp_file"
             )
             monkeypatch.setattr(asyncio, "get_running_loop", lambda: fake_loop)
 
@@ -265,8 +265,8 @@ class TestBeamJavaPipelineTrigger:
             async_hook_instance.get_sync_hook.return_value = sync_hook
 
             fake_loop = mock.Mock(spec=asyncio.AbstractEventLoop)
-            fake_loop.run_in_executor = mock.AsyncMock(
-                spec=asyncio.AbstractEventLoop.run_in_executor, return_value="mocked_temp_file"
+            fake_loop.run_in_executor = mock.create_autospec(
+                asyncio.AbstractEventLoop.run_in_executor, return_value="mocked_temp_file"
             )
             monkeypatch.setattr(asyncio, "get_running_loop", lambda: fake_loop)
 

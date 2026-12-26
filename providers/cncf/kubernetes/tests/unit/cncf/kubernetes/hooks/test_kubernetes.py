@@ -1514,8 +1514,8 @@ class TestAsyncKubernetesHook:
         kubeconfig_file.write_text(kubeconfig_content)
 
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
-        hook._get_field = mock.AsyncMock(
-            spec=AsyncKubernetesHook._get_field,
+        hook._get_field = mock.create_autospec(
+            hook._get_field,
             side_effect=lambda field: str(kubeconfig_file) if field == "kube_config_path" else None,
         )
         await hook._load_config()
@@ -1570,8 +1570,8 @@ class TestAsyncKubernetesHook:
             hook = AsyncKubernetesHook(conn_id=None, in_cluster=False, config_dict=kubeconfig)
         else:
             hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
-            hook._get_field = mock.AsyncMock(
-                spec=AsyncKubernetesHook._get_field,
+            hook._get_field = mock.create_autospec(
+                hook._get_field,
                 side_effect=lambda field: kubeconfig if field == "kube_config" else None,
             )
         await hook._load_config()
@@ -1630,7 +1630,7 @@ class TestAsyncKubernetesHook:
         default_location = os.pathsep.join([str(kubeconfig_file), *extra_files])
 
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
-        hook._get_field = mock.AsyncMock(spec=AsyncKubernetesHook._get_field, return_value=None)
+        hook._get_field = mock.create_autospec(hook._get_field, return_value=None)
         with mock.patch(f"{HOOK_MODULE}.async_config.KUBE_CONFIG_DEFAULT_LOCATION", default_location):
             await hook._load_config()
 
@@ -1654,7 +1654,7 @@ class TestAsyncKubernetesHook:
         default_location = os.pathsep.join([str(kubeconfig_file), str(tmp_path / "missing.yaml")])
 
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
-        hook._get_field = mock.AsyncMock(spec=AsyncKubernetesHook._get_field, return_value=None)
+        hook._get_field = mock.create_autospec(hook._get_field, return_value=None)
         with mock.patch(f"{HOOK_MODULE}.async_config.KUBE_CONFIG_DEFAULT_LOCATION", default_location):
             await hook._load_config()
 
@@ -1678,7 +1678,7 @@ class TestAsyncKubernetesHook:
         monkeypatch.setenv("HOME", str(tmp_path))
 
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False)
-        hook._get_field = mock.AsyncMock(spec=AsyncKubernetesHook._get_field, return_value=None)
+        hook._get_field = mock.create_autospec(hook._get_field, return_value=None)
         with mock.patch(f"{HOOK_MODULE}.async_config.KUBE_CONFIG_DEFAULT_LOCATION", "~/.kube/config"):
             await hook._load_config()
 
@@ -2077,7 +2077,7 @@ class TestAsyncKubernetesHook:
     async def test_read_logs(self, lib_method, kube_config_loader, hook):
         mock_raw_resp = mock.AsyncMock(spec=HTTPResponse)
         mock_raw_resp.read = mock.AsyncMock(
-            spec=HTTPResponse.read, return_value=b"2023-01-11 Some string logs..."
+            spec=lambda: b"2023-01-11 Some string logs...", return_value=b"2023-01-11 Some string logs..."
         )
         lib_method.return_value = self.mock_await_result(mock_raw_resp)
 
@@ -2108,7 +2108,7 @@ class TestAsyncKubernetesHook:
         raw_bytes = b"2023-01-11 valid line\n2023-01-11 broken \x80\x81 bytes"
 
         mock_raw_resp = mock.AsyncMock(spec=HTTPResponse)
-        mock_raw_resp.read = mock.AsyncMock(spec=HTTPResponse.read, return_value=raw_bytes)
+        mock_raw_resp.read = mock.AsyncMock(spec=lambda: raw_bytes, return_value=raw_bytes)
         lib_method.return_value = self.mock_await_result(mock_raw_resp)
 
         logs = await hook.read_logs(
@@ -2133,7 +2133,7 @@ class TestAsyncKubernetesHook:
         """The CPU-bound decode/splitlines is offloaded to a worker thread, not run on the loop."""
         raw_bytes = b"2023-01-11 Some string logs..."
         mock_raw_resp = mock.AsyncMock(spec=HTTPResponse)
-        mock_raw_resp.read = mock.AsyncMock(spec=HTTPResponse.read, return_value=raw_bytes)
+        mock_raw_resp.read = mock.AsyncMock(spec=lambda: raw_bytes, return_value=raw_bytes)
         lib_method.return_value = self.mock_await_result(mock_raw_resp)
         mock_to_thread.return_value = ["decoded line"]
 
@@ -2389,7 +2389,7 @@ class TestAsyncKubernetesHook:
         hook = AsyncKubernetesHook(conn_id=None, in_cluster=False, config_dict={"a": "b"})
 
         with mock.patch(HOOK_MODULE + "._TimeoutAsyncK8sApiClient", autospec=True) as mock_client_cls:
-            mock_client_cls.return_value.close = mock.AsyncMock(spec=_TimeoutAsyncK8sApiClient.close)
+            mock_client_cls.return_value.close = mock.AsyncMock(spec=lambda: None)
             async with hook.get_conn():
                 pass
 
@@ -2470,8 +2470,8 @@ class TestAsyncKubernetesHook:
         config_data = json.loads(json.dumps(self.STATIC_AUTH_CONFIG_DICT))
         if source == "file":
             kubeconfig.write_text(yaml.safe_dump(config_data))
-            hook._get_field = mock.AsyncMock(
-                spec=AsyncKubernetesHook._get_field,
+            hook._get_field = mock.create_autospec(
+                hook._get_field,
                 side_effect=lambda field: str(kubeconfig) if field == "kube_config_path" else None,
             )
         else:

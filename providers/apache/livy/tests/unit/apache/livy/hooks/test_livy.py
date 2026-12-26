@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 from unittest import mock
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, create_autospec, patch
 
 import multidict
 import pytest
@@ -615,7 +615,7 @@ class TestLivyAsyncHook:
         response = AsyncMock(spec=ClientResponse)
         response.json.return_value = {"hello": "world"}
         session = mock_session.return_value.__aenter__.return_value
-        session.post = AsyncMock(spec=ClientSession.post, return_value=response)
+        session.post = create_autospec(ClientSession.post, return_value=response)
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
         response = await hook.run_method("api/jobs/runs/get")
         assert response["status"] == "success"
@@ -638,7 +638,7 @@ class TestLivyAsyncHook:
         response = AsyncMock(spec=ClientResponse)
         response.json.return_value = {"hello": "world"}
         session = mock_session.return_value.__aenter__.return_value
-        session.get = AsyncMock(spec=ClientSession.get, return_value=response)
+        session.get = create_autospec(ClientSession.get, return_value=response)
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
         response = await hook.run_method("api/jobs/runs/get", method="GET")
         assert response["status"] == "success"
@@ -661,7 +661,7 @@ class TestLivyAsyncHook:
         response = AsyncMock(spec=ClientResponse)
         response.json.return_value = {"hello": "world"}
         session = mock_session.return_value.__aenter__.return_value
-        session.patch = AsyncMock(spec=ClientSession.patch, return_value=response)
+        session.patch = create_autospec(ClientSession.patch, return_value=response)
         hook = LivyAsyncHook(livy_conn_id=LIVY_CONN_ID)
         response = await hook.run_method("api/jobs/runs/get", method="PATCH")
         assert response["status"] == "success"
@@ -722,8 +722,8 @@ class TestLivyAsyncHook:
     async def test_run_method_with_client_response_error(self, mock_get_connection, mock_session):
         """Asserts the run_method for Client Response Error."""
 
-        mock_session.return_value.__aenter__.return_value.patch = AsyncMock(
-            spec=ClientSession.patch,
+        mock_session.return_value.__aenter__.return_value.patch = create_autospec(
+            ClientSession.patch,
             side_effect=ClientResponseError(
                 request_info=RequestInfo(url="example.com", method="PATCH", headers=multidict.CIMultiDict()),
                 status=500,

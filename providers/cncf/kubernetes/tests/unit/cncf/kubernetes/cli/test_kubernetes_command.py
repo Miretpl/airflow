@@ -20,7 +20,7 @@ import importlib
 import os
 from datetime import timedelta
 from unittest import mock
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock, call, create_autospec
 
 import kubernetes
 import pytest
@@ -94,7 +94,7 @@ def make_pod(name, phase, reason=None, restart_policy="Never"):
 
 def assert_list_namespaced_pod_called_once(mock_list_pods, **expected_kwargs):
     assert mock_list_pods.call_count == 1
-    assert mock_list_pods.call_args.args == ()
+    assert mock_list_pods.call_args.args == (mock.ANY,)
     assert mock_list_pods.call_args.kwargs == expected_kwargs
 
 
@@ -166,7 +166,7 @@ class TestCleanUpPodsCommand:
             cls.parser = cli_parser.get_parser()
 
     def test_delete_pod(self):
-        kube_client = MagicMock(spec=kubernetes.client.CoreV1Api)
+        kube_client = create_autospec(kubernetes.client.CoreV1Api)
         kubernetes_command._delete_pod("dummy", "awesome-namespace", kube_client)
         kube_client.delete_namespaced_pod.assert_called_with(
             body=mock.ANY, name="dummy", namespace="awesome-namespace"
@@ -175,7 +175,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config.load_incluster_config", autospec=True)
     def test_running_pods_are_not_cleaned(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -193,7 +193,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("airflow.providers.cncf.kubernetes.kube_client.config.load_incluster_config", autospec=True)
     def test_cleanup_succeeded_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -211,7 +211,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_no_cleanup_failed_pods_wo_restart_policy_never(
@@ -231,7 +231,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_cleanup_failed_pods_w_restart_policy_never(
@@ -251,7 +251,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_cleanup_evicted_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -269,7 +269,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_cleanup_pending_pods(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -287,7 +287,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_cleanup_api_exception_continue(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -305,7 +305,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        autospec=True,
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_list_pod_with_continue_token(self, load_incluster_config, list_namespaced_pod, delete_pod):
@@ -317,8 +317,9 @@ class TestCleanUpPodsCommand:
             self.parser.parse_args(["kubernetes", "cleanup-pods", "--namespace", "awesome-namespace"])
         )
         calls = [
-            call(namespace="awesome-namespace", limit=500, label_selector=self.label_selector),
+            call(mock.ANY, namespace="awesome-namespace", limit=500, label_selector=self.label_selector),
             call(
+                mock.ANY,
                 namespace="awesome-namespace",
                 limit=500,
                 label_selector=self.label_selector,
@@ -551,7 +552,7 @@ class TestCleanUpPodsCommand:
     @mock.patch("airflow.providers.cncf.kubernetes.cli.kubernetes_command._delete_pod", autospec=True)
     @mock.patch(
         "kubernetes.client.CoreV1Api.list_namespaced_pod",
-        new_callable=lambda: MagicMock(spec=kubernetes.client.CoreV1Api.list_namespaced_pod),
+        new_callable=lambda: mock.Mock(spec=kubernetes.client.CoreV1Api().list_namespaced_pod),
     )
     @mock.patch("kubernetes.config.load_incluster_config", autospec=True)
     def test_cleanup_pods_min_completed_minutes(
