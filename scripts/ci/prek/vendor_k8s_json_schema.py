@@ -78,18 +78,14 @@ def main() -> None:
     with open(VALUES_SCHEMA_FILE) as f:
         schema = json.load(f)
 
-    # Create 'definitions' if it doesn't exist or reset the io.k8s defs
     schema["definitions"] = {
         k: v for k, v in schema.get("definitions", {}).items() if not k.startswith("io.k8s")
     }
 
-    # Get the k8s defs
     defs = get_remote_schema(K8S_DEFINITIONS)
 
-    # first find refs in our schema
     refs = set(find_refs(schema["properties"]))
 
-    # now we look for refs in refs
     for _ in range(15):
         starting_refs = refs
         for ref in refs:
@@ -103,13 +99,11 @@ def main() -> None:
     else:
         raise SystemExit("Wasn't able to find all nested references in 15 cycles")
 
-    # and finally, sort them all!
     schema["definitions"] = dict(sorted(schema["definitions"].items()))
 
-    # Then write out our schema
     with open(VALUES_SCHEMA_FILE, "w") as f:
         json.dump(schema, f, indent=4)
-        f.write("\n")  # with a newline!
+        f.write("\n")
 
 
 if __name__ == "__main__":
